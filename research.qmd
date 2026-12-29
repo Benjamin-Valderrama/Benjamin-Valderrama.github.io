@@ -5,7 +5,7 @@ css: styles.css
 
 # Selected publications
 
-| * Highlight publications where I'm the corresponding author.
+| * Highlights publications where I'm the corresponding author.
 
 ::: bullet-list
 ## The microbiome across global populations
