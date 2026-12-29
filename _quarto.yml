@@ -6,22 +6,23 @@ resources:
   - CNAME
 
 website:
-  title: "Benjamin Valderrama"
+  title: "About me"
   navbar:
+     pinned: true
      background: primary
      left:
      - href: research.qmd
        text: "Research"
      - href: news.qmd
-       text: "ON THE NEWS"
+       text: "NEWS"
      - href: blog.qmd
        text: "BLOG"
-     - href: saMBA.qmd
-       text: "saMBA"
-     - href: talks.qmd
-       text: "Talks"
-     - href: https://github.com/Benjamin-Valderrama/MVP
-       text: "MVP"
+     #- href: saMBA.qmd
+     #  text: "saMBA"
+     #- href: talks.qmd
+     #  text: "Talks"
+     #- href: https://github.com/Benjamin-Valderrama/MVP
+     #  text: "MVP"
 
 format:
   html:

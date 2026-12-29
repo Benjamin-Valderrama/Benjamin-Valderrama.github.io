@@ -1,0 +1,111 @@
+---
+title: "Batch Effects Can Obscure Your Biology: How to Work Around Them"
+author: "Benjamin Valderrama"
+date: "2026-12-29"
+categories: [Microbiome, Batch-effects]
+description: "Were your samples sequenced in batches? A real microbiome dataset shows why running a correction tool isn't enough, and what else you can do."
+image: figure.png
+lang: en-GB
+---
+
+
+::: {.callout-note}
+This story is shared with the consent of the researchers who contacted me as a consultant. As requested by them, details about the experimental design, participant information, metadata and raw and processed data are not disclosed.
+
+This post is aimed at wet-lab biologists who want to get the most out of their next -omics experiment. It’s also valuable for bioinformaticians seeking practical advice on how to work around batch effects.
+:::
+
+As a bioinformatics consultant, I’m often contacted to advise on—or directly assist with—the analysis of various -omics datasets at different stages of a project. One recurrent pattern I’ve seen is that researchers who are new to -omics technologies design thoughtful experiments, only to unintentionally undermine the potential insights they might gain. The reason? They sequenced the samples generated in a single experiment across multiple batches. Fortunately, some planning before sequencing can often prevent this.
+
+In this post, I share how you can still extract meaningful insights from your data, using a real-world example I recently worked on. While other blog posts discuss batch effects and how to correct them, I believe they often miss a key point: batch effects should be accounted for at every stage of the data analysis workflow, whenever possible. In this post I will show you how—and why doing so matters. Moreover, I’ll show you that commonly used batch correction software can give a false sense of confidence if used in isolation.
+
+Topics covered in the post:
+
+- Batch effects in a nutshell.
+- A real example of how to work around batch effects.
+    - Visual assessment of batch effects.
+    - Accounting for batch effects across stages of the analysis.
+- Key points and take-home messages.
+
+## Batch effects in a nutshell
+
+When a DNA sequence is amplified by a polymerase, there is a chance that the nucleotide bases present in the original template are changed to other bases due to biochemical ‘errors’ of the enzyme. This process is as natural as it is unavoidable.
+
+Importantly, the rate and type of nucleotide changes will vary due to small changes in the conditions in which the polymerase performs the amplification, or due to the nucleotides of the amplified sequence. These natural changes in the original DNA sequences will accumulate across the new sequences as samples go through consecutive amplification cycles.
+
+When all your samples are sequenced together, the extent of technical variability they’re subject to is consistent across them. However, when samples generated in just one experiment are sequenced in sub-groups (batches), each batch will acquire a unique, non-quantifiable amount of stochastic variation. The introduction of that variability is part of what we call batch effects \[[1](https://www.nature.com/articles/nrg2825)\]. Crucially, the technical variations introduced by batch sequencing may obscure the biological patterns that motivated the research in the first place.
+
+Batch effects can distort your data to varying degrees. Imagine a simple experiment in which experimental units (subjects, animals, cells, etc.) are randomly assigned to two conditions (treatment vs control). If all samples from each condition are sequenced in separate batches, the effect of the treatment will be completely confounded by the variability introduced by the sequencing batch. This is one of many problematic scenarios you want to avoid.
+
+Fortunately, you’re now aware of batch effects, and that gives you an edge. However, it’s not always possible to avoid sequencing in batches. By discussing your project in advance with your university’s sequencing facility or a commercial provider, you can define a sequencing strategy that best fits your goals. This ensures you’ll maximise the insights gained from the valuable resources and hard work you’ve invested in your project.
+
+## A real example of how to work around batch effects
+
+A few weeks ago, I was contacted by a group of seasoned researchers in the field of diet and brain interactions who wanted to add a microbiome component to their research for the first time. They had collected stool samples from over 230 individuals with different dietary patterns and sent the samples for amplicon (16S rRNA) sequencing. The problem appeared while I was working on the dataset. I noticed something that felt off: a consistent pattern that emerged across all analyses.
+
+I contacted them to set up a meeting and go through the details of sample collection and preparation, thinking that might explain the patterns. Their protocol was solid, and nothing in it explained these patterns. However, near the end of the meeting, they asked me to include some new samples the company had just sent. There it was, that little something I had been repeatedly seeing in the data. I asked if the samples I worked with had already been sequenced in different batches. They had: four batches, they told me.
+
+### Visual assessment of batch effects
+
+After the meeting, I quickly generated a visualisation to assess how prominent the batch effect was in terms of the variability observed between samples. Heatmaps are a simple but effective way to do this. The idea behind them is that samples are clustered based on how similar they are to one another in terms of the abundances of the different genera. In cases where the batch effect is strong, samples will cluster by batch regardless of the experimental condition they come from.
+
+I generated the plot (@fig-together). The four sequencing batches are shown in different colours in the top row (orange, light blue, green and yellow). The batch effect was clear. Almost all samples from Batch 3 clustered together (i.e., the green block towards the left), and samples from Batch 4 clustered in two distinct groups (each near an edge of the plot). Although the batch effect was crystal clear, it wasn’t the most severe case I’ve seen.
+
+Now, remember: the experimental approach used by these researchers involved clustering subjects based on their dietary patterns. Diet is known to have one of the strongest impacts on the stool microbiome composition \[[2](https://www.nature.com/articles/s41564-024-01870-z)\]. Interestingly, regardless of the dietary pattern (not shown, as requested by the authors), the samples clearly cluster due to the batch in which they were sequenced.
+
+![Assessing the effect of batches without any method to account for them. Heatmap with samples as columns and bacterial genera as rows. On top of the columns, the batches in which samples were sequenced are indicated with colours (orange, blue, green, yellow). The CLR abundance of each genus is shown in shades of blue to red, indicating decreased or increased abundance, respectively. Sample and genus names were removed from the plot as requested by the researchers I collaborated with.](images/error_rates_together.jpg){#fig-together width="70%" height=350 fig-alt="Heatmap of genus abundances with no batch correction. Many samples cluster by sequencing batch."}
+
+For readers interested in learning more about bioinformatics, I recommend checking out the R package `pheatmap` for quick generation of heatmaps with clustered samples. I used it to make all plots in this blog post. Heatmaps are based on CLR-transformed abundances, clustered by Euclidean distances. You can find the code in my [GitHub repository](https://github.com/Benjamin-Valderrama/substack/blob/main/batch_effects/make_figures.R).
+
+There are several software tools designed to account for batch effects for virtually every type of -omics data. They share the same goal: to make the biological differences between your experimental groups more prominent by reducing the technical variability introduced by batches. In other (technical) words, they aim to increase the signal-to-noise ratio.
+
+In this post, I show the results of using ComBat \[[3](https://doi.org/10.1093/biostatistics/kxj037)\], a tool originally developed for microarray data but now widely adopted in the microbiome literature.
+
+After applying ComBat, the batch effects are drastically reduced (@fig-together-combat). All colours in the top row (batches) are well mixed, indicating that the technical noise has been effectively homogenised across batches.
+
+![Assessing the batch effects after applying the software ComBat to try to remove the batch effect. Heatmap with samples as columns and bacterial genera as rows. On top of the columns, the batches in which samples were sequenced are indicated with colours (orange, blue, green, yellow). The CLR abundance of each genus is shown in shades of blue to red, indicating decreased or increased abundance, respectively. Sample and genus names were removed from the plot as requested by the researchers I collaborated with.](images/error_rates_together_and_combat.jpg){#fig-together-combat width="70%" height=350 fig-alt="Heatmap of genus abundances after applying ComBat. The sequencing batches are well mixed across samples."}
+
+### Accounting for batch effects across stages of the analysis
+
+When I encounter posts discussing batch effects, I often notice they miss a key point: batch effects should be accounted for across all steps of your data analysis workflow. If you see the results above (@fig-together-combat), you might feel confident that your job is done—that batch effects are now controlled and you can actually start your analysis. Unfortunately, batch effects are tougher than that.
+
+If you read the documentation of the DADA2 software, you’ll see that the authors recommend running the software—to learn the error rates of nucleotide substitution—separately for each sequencing run (i.e., batch). As discussed above (see “Batch effects in a nutshell”), small differences in the initial sequencing conditions can impact the rate at which nucleotides in your sequences are substituted by others, a process that is natural and unavoidable.
+
+To address this, the authors of DADA2 \[[4](https://www.nature.com/articles/nmeth.3869)\] developed an algorithm designed to discriminate between nucleotide changes caused by technical variation and those resulting from true biological (evolutionary) processes. Therefore, using their algorithm independently for each batch is a crucial step, as the error rates will be batch-specific.
+
+Importantly, every -omics technology has its own ways in which batch effects can be addressed throughout the different stages of analysis. Here I focus only on 16S rRNA amplicon sequencing, as that was the technology used by the researchers who contacted me.
+
+So, I restarted the analysis of the raw amplicon sequencing data. This time, I used a for loop to run the DADA2 workflow for each batch separately, up to the point where the ASV-level count tables were generated for each batch (see [“Infer Sequence Variants”](https://benjjneb.github.io/dada2/bigdata.html)). Then, I used another script to merge all those count tables and complete the classic DADA2 workflow (see [“Merge Runs, Remove Chimeras, Assign Taxonomy”](https://benjjneb.github.io/dada2/bigdata.html)). Results are shown in @fig-separate.
+
+![Assessing the batch effects after learning error rates with DADA2 for each batch independently. Heatmap with samples as columns and bacterial genera as rows. On top of the columns, the batches in which samples were sequenced are indicated with colours (orange, blue, green, yellow). The CLR abundance of each genus is shown in shades of blue to red, indicating decreased or increased abundance, respectively. Sample and genus names were removed from the plot as requested by the researchers I collaborated with.](images/error_rates_separate.jpg){#fig-separate width="70%" height=350 fig-alt="Heatmap of genus abundances with DADA2 error rates learnt per batch. Batch 4 clusters almost entirely together, as do many samples from Batch 1."}
+
+You could argue that, this time, the distorting effects of batches are worse than before. Batch 4 (yellow) now clusters almost entirely together, and a significant number of samples from Batch 1 are clustering as well. This contrasts with the more homogeneous distribution I showed you in @fig-together.
+
+However, I’d argue that what we’re seeing now is a more accurate assessment of the extent to which batch effects can distort the data. You’re not convinced? Let me give you more context and show you a new plot.
+
+After applying the first batch correction step—learning error rates for each batch independently—I followed up with a second: applying ComBat (@fig-separate-combat). The results are similar to what I showed you before (@fig-together-combat). Samples don’t cluster by batch anymore. Except for all those samples in Batch 1 that still do.
+
+![Assessing the batch effects after learning error rates with DADA2 for each batch independently and applying ComBat. Heatmap with samples as columns and bacterial genera as rows. On top of the columns, the batches in which samples were sequenced are indicated with colours (orange, blue, green, yellow). The CLR abundance of each genus is shown in shades of blue to red, indicating decreased or increased abundance, respectively. Sample and genus names were removed from the plot as requested by the researchers I collaborated with.](images/error_rates_separate_and_combat.jpg){#fig-separate-combat width="70%" height=350 fig-alt="Heatmap of genus abundances with DADA2 error rates learnt per batch and ComBat applied. Batches are mixed, except for a group of Batch 1 samples that still cluster together."}
+
+With this new information, I reached out to the researchers again. To avoid biasing their answer, I first asked them to double-check the list of samples included in each batch. It turned out there was a labelling mix-up: the samples had been sequenced in 5 batches and two of them were coded as “Batch 1” in the file I received.
+
+On a side note, in a later conversation they told me that Batch 3 was actually sequenced with a different Illumina technology. Interestingly, ComBat had no issue accounting for that when attempting to remove batch effects (@fig-together-combat and @fig-separate-combat). Still, when possible, it is best to sequence all samples with the same technology.
+
+In the following sessions with those researchers, we will continue with the analysis of their biological hypotheses. Whether they decide to keep those samples in the analysis or not is not clear now. Regardless of their decision, the effects of batches need to still be accounted for in the following analyses. For instance, by including that information as covariates when building the statistical models used to test their biological hypotheses.
+
+## Key points and take-home messages
+
+TL;DR: I shared my experience consulting for a group of scientists, experts in their field, who were starting their first -omics experiment. Their samples were sequenced in batches, which introduced technical variation that can potentially obscure the biological signals they were investigating. In this post, we discussed what batch effects are, why we want to avoid generating them, and how we can account for them in our bioinformatics analysis. Moreover, I showed you that common software used in batch effect correction can give a false sense of confidence if used in isolation.
+
+Take-home messages:
+
+- Avoid generating batches whenever possible. If batches are unavoidable, talk to the team or commercial provider doing the sequencing of your samples, and then to your bioinformatician(s).
+- Any -omics technology is subject to batch effects. I just used this amplicon sequencing project as an example.
+- Approaches to account for batch effects should be used across all stages of the analysis. Failing to do so may lead to a false sense of confidence. For instance, start by building the models of error rates in DADA2 separately for each batch, then use software to increase the signal-to-noise ratio (ComBat or others), and then use the information about which batch the samples come from when building the statistical models used to test your biological hypotheses.
+
+## Citations
+
+1. Leek, J., Scharpf, R., Bravo, H. et al. Tackling the widespread and critical impact of batch effects in high-throughput data. Nat Rev Genet 11, 733–739 (2010). <https://doi.org/10.1038/nrg2825>
+2. Fackelmann, G., Manghi, P., Carlino, N. et al. Gut microbiome signatures of vegan, vegetarian and omnivore diets and associated health outcomes across 21,561 individuals. Nat Microbiol 10, 41–52 (2025). <https://doi.org/10.1038/s41564-024-01870-z>
+3. Johnson, W. E., Li, C., Rabinovic, A. Adjusting batch effects in microarray expression data using empirical Bayes methods. Biostatistics 8, 118–127 (2007). <https://doi.org/10.1093/biostatistics/kxj037>
+4. Callahan, B., McMurdie, P., Rosen, M. et al. DADA2: High-resolution sample inference from Illumina amplicon data. Nat Methods 13, 581–583 (2016). <https://doi.org/10.1038/nmeth.3869>

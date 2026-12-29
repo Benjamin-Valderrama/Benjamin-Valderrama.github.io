@@ -2,8 +2,11 @@
 
 @import url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css");
 
-h1 {
-    text-align: center;
+.about-name h1 {
+  font-size: 3.5rem;
+  margin-top: 0;
+  margin-bottom: 1rem;
+  line-height: 1.2;
 }
 
 p {
@@ -22,4 +25,29 @@ p {
 .my_bold{
      font-weight: 900;
      color: black;   
+}
+
+/* */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 2.5fr;
+  gap: 2rem;
+}
+
+.about-left { text-align: center; }
+.about-photo { width: 100%; max-width: 300px; }
+.about-contact { margin-top: 1rem; font-size: 0.9rem; overflow-wrap: anywhere; }
+
+.about-right {
+  border-left: 1px solid #d0d0d0;
+  padding-left: 2rem;
+}
+
+@media (max-width: 770px) {
+  .about-grid { grid-template-columns: 1fr; }
+  .about-right {
+    border-left: none;
+    border-top: 1px solid #d0d0d0;
+    padding: 1.5rem 0 0;
+  }
 }

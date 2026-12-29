@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Benjamin Valderrama">
+<meta name="dcterms.date" content="2026-12-29">
+<meta name="description" content="Were your samples sequenced in batches? A real microbiome dataset shows why running a correction tool isn’t enough, and what else you can do.">
+
+<title>Batch Effects Can Obscure Your Biology: How to Work Around Them – About me</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-0c3b85566ea5068e6fc297e9ddbfddba.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">About me</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../news.html"> 
+<span class="menu-text">NEWS</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">BLOG</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#batch-effects-in-a-nutshell" id="toc-batch-effects-in-a-nutshell" class="nav-link active" data-scroll-target="#batch-effects-in-a-nutshell">Batch effects in a nutshell</a></li>
+  <li><a href="#a-real-example-of-how-to-work-around-batch-effects" id="toc-a-real-example-of-how-to-work-around-batch-effects" class="nav-link" data-scroll-target="#a-real-example-of-how-to-work-around-batch-effects">A real example of how to work around batch effects</a>
+  <ul class="collapse">
+  <li><a href="#visual-assessment-of-batch-effects" id="toc-visual-assessment-of-batch-effects" class="nav-link" data-scroll-target="#visual-assessment-of-batch-effects">Visual assessment of batch effects</a></li>
+  <li><a href="#accounting-for-batch-effects-across-stages-of-the-analysis" id="toc-accounting-for-batch-effects-across-stages-of-the-analysis" class="nav-link" data-scroll-target="#accounting-for-batch-effects-across-stages-of-the-analysis">Accounting for batch effects across stages of the analysis</a></li>
+  </ul></li>
+  <li><a href="#key-points-and-take-home-messages" id="toc-key-points-and-take-home-messages" class="nav-link" data-scroll-target="#key-points-and-take-home-messages">Key points and take-home messages</a></li>
+  <li><a href="#citations" id="toc-citations" class="nav-link" data-scroll-target="#citations">Citations</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Batch Effects Can Obscure Your Biology: How to Work Around Them</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">Microbiome</div>
+    <div class="quarto-category">Batch-effects</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    Were your samples sequenced in batches? A real microbiome dataset shows why running a correction tool isn’t enough, and what else you can do.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Benjamin Valderrama </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">29 December 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This story is shared with the consent of the researchers who contacted me as a consultant. As requested by them, details about the experimental design, participant information, metadata and raw and processed data are not disclosed.</p>
+<p>This post is aimed at wet-lab biologists who want to get the most out of their next -omics experiment. It’s also valuable for bioinformaticians seeking practical advice on how to work around batch effects.</p>
+</div>
+</div>
+<p>As a bioinformatics consultant, I’m often contacted to advise on—or directly assist with—the analysis of various -omics datasets at different stages of a project. One recurrent pattern I’ve seen is that researchers who are new to -omics technologies design thoughtful experiments, only to unintentionally undermine the potential insights they might gain. The reason? They sequenced the samples generated in a single experiment across multiple batches. Fortunately, some planning before sequencing can often prevent this.</p>
+<p>In this post, I share how you can still extract meaningful insights from your data, using a real-world example I recently worked on. While other blog posts discuss batch effects and how to correct them, I believe they often miss a key point: batch effects should be accounted for at every stage of the data analysis workflow, whenever possible. In this post I will show you how—and why doing so matters. Moreover, I’ll show you that commonly used batch correction software can give a false sense of confidence if used in isolation.</p>
+<p>Topics covered in the post:</p>
+<ul>
+<li>Batch effects in a nutshell.</li>
+<li>A real example of how to work around batch effects.
+<ul>
+<li>Visual assessment of batch effects.</li>
+<li>Accounting for batch effects across stages of the analysis.</li>
+</ul></li>
+<li>Key points and take-home messages.</li>
+</ul>
+<section id="batch-effects-in-a-nutshell" class="level2">
+<h2 class="anchored" data-anchor-id="batch-effects-in-a-nutshell">Batch effects in a nutshell</h2>
+<p>When a DNA sequence is amplified by a polymerase, there is a chance that the nucleotide bases present in the original template are changed to other bases due to biochemical ‘errors’ of the enzyme. This process is as natural as it is unavoidable.</p>
+<p>Importantly, the rate and type of nucleotide changes will vary due to small changes in the conditions in which the polymerase performs the amplification, or due to the nucleotides of the amplified sequence. These natural changes in the original DNA sequences will accumulate across the new sequences as samples go through consecutive amplification cycles.</p>
+<p>When all your samples are sequenced together, the extent of technical variability they’re subject to is consistent across them. However, when samples generated in just one experiment are sequenced in sub-groups (batches), each batch will acquire a unique, non-quantifiable amount of stochastic variation. The introduction of that variability is part of what we call batch effects [<a href="https://www.nature.com/articles/nrg2825">1</a>]. Crucially, the technical variations introduced by batch sequencing may obscure the biological patterns that motivated the research in the first place.</p>
+<p>Batch effects can distort your data to varying degrees. Imagine a simple experiment in which experimental units (subjects, animals, cells, etc.) are randomly assigned to two conditions (treatment vs control). If all samples from each condition are sequenced in separate batches, the effect of the treatment will be completely confounded by the variability introduced by the sequencing batch. This is one of many problematic scenarios you want to avoid.</p>
+<p>Fortunately, you’re now aware of batch effects, and that gives you an edge. However, it’s not always possible to avoid sequencing in batches. By discussing your project in advance with your university’s sequencing facility or a commercial provider, you can define a sequencing strategy that best fits your goals. This ensures you’ll maximise the insights gained from the valuable resources and hard work you’ve invested in your project.</p>
+</section>
+<section id="a-real-example-of-how-to-work-around-batch-effects" class="level2">
+<h2 class="anchored" data-anchor-id="a-real-example-of-how-to-work-around-batch-effects">A real example of how to work around batch effects</h2>
+<p>A few weeks ago, I was contacted by a group of seasoned researchers in the field of diet and brain interactions who wanted to add a microbiome component to their research for the first time. They had collected stool samples from over 230 individuals with different dietary patterns and sent the samples for amplicon (16S rRNA) sequencing. The problem appeared while I was working on the dataset. I noticed something that felt off: a consistent pattern that emerged across all analyses.</p>
+<p>I contacted them to set up a meeting and go through the details of sample collection and preparation, thinking that might explain the patterns. Their protocol was solid, and nothing in it explained these patterns. However, near the end of the meeting, they asked me to include some new samples the company had just sent. There it was, that little something I had been repeatedly seeing in the data. I asked if the samples I worked with had already been sequenced in different batches. They had: four batches, they told me.</p>
+<section id="visual-assessment-of-batch-effects" class="level3">
+<h3 class="anchored" data-anchor-id="visual-assessment-of-batch-effects">Visual assessment of batch effects</h3>
+<p>After the meeting, I quickly generated a visualisation to assess how prominent the batch effect was in terms of the variability observed between samples. Heatmaps are a simple but effective way to do this. The idea behind them is that samples are clustered based on how similar they are to one another in terms of the abundances of the different genera. In cases where the batch effect is strong, samples will cluster by batch regardless of the experimental condition they come from.</p>
+<p>I generated the plot (<a href="#fig-together" class="quarto-xref">Figure&nbsp;1</a>). The four sequencing batches are shown in different colours in the top row (orange, light blue, green and yellow). The batch effect was clear. Almost all samples from Batch 3 clustered together (i.e., the green block towards the left), and samples from Batch 4 clustered in two distinct groups (each near an edge of the plot). Although the batch effect was crystal clear, it wasn’t the most severe case I’ve seen.</p>
+<p>Now, remember: the experimental approach used by these researchers involved clustering subjects based on their dietary patterns. Diet is known to have one of the strongest impacts on the stool microbiome composition [<a href="https://www.nature.com/articles/s41564-024-01870-z">2</a>]. Interestingly, regardless of the dietary pattern (not shown, as requested by the authors), the samples clearly cluster due to the batch in which they were sequenced.</p>
+<div id="fig-together" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Heatmap of genus abundances with no batch correction. Many samples cluster by sequencing batch.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-together-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/error_rates_together.jpg" style="width:70.0%" alt="Heatmap of genus abundances with no batch correction. Many samples cluster by sequencing batch." height="350" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-together-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Assessing the effect of batches without any method to account for them. Heatmap with samples as columns and bacterial genera as rows. On top of the columns, the batches in which samples were sequenced are indicated with colours (orange, blue, green, yellow). The CLR abundance of each genus is shown in shades of blue to red, indicating decreased or increased abundance, respectively. Sample and genus names were removed from the plot as requested by the researchers I collaborated with.
+</figcaption>
+</figure>
+</div>
+<p>For readers interested in learning more about bioinformatics, I recommend checking out the R package <code>pheatmap</code> for quick generation of heatmaps with clustered samples. I used it to make all plots in this blog post. Heatmaps are based on CLR-transformed abundances, clustered by Euclidean distances. You can find the code in my <a href="https://github.com/Benjamin-Valderrama/substack/blob/main/batch_effects/make_figures.R">GitHub repository</a>.</p>
+<p>There are several software tools designed to account for batch effects for virtually every type of -omics data. They share the same goal: to make the biological differences between your experimental groups more prominent by reducing the technical variability introduced by batches. In other (technical) words, they aim to increase the signal-to-noise ratio.</p>
+<p>In this post, I show the results of using ComBat [<a href="https://doi.org/10.1093/biostatistics/kxj037">3</a>], a tool originally developed for microarray data but now widely adopted in the microbiome literature.</p>
+<p>After applying ComBat, the batch effects are drastically reduced (<a href="#fig-together-combat" class="quarto-xref">Figure&nbsp;2</a>). All colours in the top row (batches) are well mixed, indicating that the technical noise has been effectively homogenised across batches.</p>
+<div id="fig-together-combat" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Heatmap of genus abundances after applying ComBat. The sequencing batches are well mixed across samples.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-together-combat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/error_rates_together_and_combat.jpg" style="width:70.0%" alt="Heatmap of genus abundances after applying ComBat. The sequencing batches are well mixed across samples." height="350" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-together-combat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Assessing the batch effects after applying the software ComBat to try to remove the batch effect. Heatmap with samples as columns and bacterial genera as rows. On top of the columns, the batches in which samples were sequenced are indicated with colours (orange, blue, green, yellow). The CLR abundance of each genus is shown in shades of blue to red, indicating decreased or increased abundance, respectively. Sample and genus names were removed from the plot as requested by the researchers I collaborated with.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="accounting-for-batch-effects-across-stages-of-the-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="accounting-for-batch-effects-across-stages-of-the-analysis">Accounting for batch effects across stages of the analysis</h3>
+<p>When I encounter posts discussing batch effects, I often notice they miss a key point: batch effects should be accounted for across all steps of your data analysis workflow. If you see the results above (<a href="#fig-together-combat" class="quarto-xref">Figure&nbsp;2</a>), you might feel confident that your job is done—that batch effects are now controlled and you can actually start your analysis. Unfortunately, batch effects are tougher than that.</p>
+<p>If you read the documentation of the DADA2 software, you’ll see that the authors recommend running the software—to learn the error rates of nucleotide substitution—separately for each sequencing run (i.e., batch). As discussed above (see “Batch effects in a nutshell”), small differences in the initial sequencing conditions can impact the rate at which nucleotides in your sequences are substituted by others, a process that is natural and unavoidable.</p>
+<p>To address this, the authors of DADA2 [<a href="https://www.nature.com/articles/nmeth.3869">4</a>] developed an algorithm designed to discriminate between nucleotide changes caused by technical variation and those resulting from true biological (evolutionary) processes. Therefore, using their algorithm independently for each batch is a crucial step, as the error rates will be batch-specific.</p>
+<p>Importantly, every -omics technology has its own ways in which batch effects can be addressed throughout the different stages of analysis. Here I focus only on 16S rRNA amplicon sequencing, as that was the technology used by the researchers who contacted me.</p>
+<p>So, I restarted the analysis of the raw amplicon sequencing data. This time, I used a for loop to run the DADA2 workflow for each batch separately, up to the point where the ASV-level count tables were generated for each batch (see <a href="https://benjjneb.github.io/dada2/bigdata.html">“Infer Sequence Variants”</a>). Then, I used another script to merge all those count tables and complete the classic DADA2 workflow (see <a href="https://benjjneb.github.io/dada2/bigdata.html">“Merge Runs, Remove Chimeras, Assign Taxonomy”</a>). Results are shown in <a href="#fig-separate" class="quarto-xref">Figure&nbsp;3</a>.</p>
+<div id="fig-separate" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Heatmap of genus abundances with DADA2 error rates learnt per batch. Batch 4 clusters almost entirely together, as do many samples from Batch 1.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-separate-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/error_rates_separate.jpg" style="width:70.0%" alt="Heatmap of genus abundances with DADA2 error rates learnt per batch. Batch 4 clusters almost entirely together, as do many samples from Batch 1." height="350" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-separate-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Assessing the batch effects after learning error rates with DADA2 for each batch independently. Heatmap with samples as columns and bacterial genera as rows. On top of the columns, the batches in which samples were sequenced are indicated with colours (orange, blue, green, yellow). The CLR abundance of each genus is shown in shades of blue to red, indicating decreased or increased abundance, respectively. Sample and genus names were removed from the plot as requested by the researchers I collaborated with.
+</figcaption>
+</figure>
+</div>
+<p>You could argue that, this time, the distorting effects of batches are worse than before. Batch 4 (yellow) now clusters almost entirely together, and a significant number of samples from Batch 1 are clustering as well. This contrasts with the more homogeneous distribution I showed you in <a href="#fig-together" class="quarto-xref">Figure&nbsp;1</a>.</p>
+<p>However, I’d argue that what we’re seeing now is a more accurate assessment of the extent to which batch effects can distort the data. You’re not convinced? Let me give you more context and show you a new plot.</p>
+<p>After applying the first batch correction step—learning error rates for each batch independently—I followed up with a second: applying ComBat (<a href="#fig-separate-combat" class="quarto-xref">Figure&nbsp;4</a>). The results are similar to what I showed you before (<a href="#fig-together-combat" class="quarto-xref">Figure&nbsp;2</a>). Samples don’t cluster by batch anymore. Except for all those samples in Batch 1 that still do.</p>
+<div id="fig-separate-combat" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Heatmap of genus abundances with DADA2 error rates learnt per batch and ComBat applied. Batches are mixed, except for a group of Batch 1 samples that still cluster together.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-separate-combat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/error_rates_separate_and_combat.jpg" style="width:70.0%" alt="Heatmap of genus abundances with DADA2 error rates learnt per batch and ComBat applied. Batches are mixed, except for a group of Batch 1 samples that still cluster together." height="350" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-separate-combat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Assessing the batch effects after learning error rates with DADA2 for each batch independently and applying ComBat. Heatmap with samples as columns and bacterial genera as rows. On top of the columns, the batches in which samples were sequenced are indicated with colours (orange, blue, green, yellow). The CLR abundance of each genus is shown in shades of blue to red, indicating decreased or increased abundance, respectively. Sample and genus names were removed from the plot as requested by the researchers I collaborated with.
+</figcaption>
+</figure>
+</div>
+<p>With this new information, I reached out to the researchers again. To avoid biasing their answer, I first asked them to double-check the list of samples included in each batch. It turned out there was a labelling mix-up: the samples had been sequenced in 5 batches and two of them were coded as “Batch 1” in the file I received.</p>
+<p>On a side note, in a later conversation they told me that Batch 3 was actually sequenced with a different Illumina technology. Interestingly, ComBat had no issue accounting for that when attempting to remove batch effects (<a href="#fig-together-combat" class="quarto-xref">Figure&nbsp;2</a> and <a href="#fig-separate-combat" class="quarto-xref">Figure&nbsp;4</a>). Still, when possible, it is best to sequence all samples with the same technology.</p>
+<p>In the following sessions with those researchers, we will continue with the analysis of their biological hypotheses. Whether they decide to keep those samples in the analysis or not is not clear now. Regardless of their decision, the effects of batches need to still be accounted for in the following analyses. For instance, by including that information as covariates when building the statistical models used to test their biological hypotheses.</p>
+</section>
+</section>
+<section id="key-points-and-take-home-messages" class="level2">
+<h2 class="anchored" data-anchor-id="key-points-and-take-home-messages">Key points and take-home messages</h2>
+<p>TL;DR: I shared my experience consulting for a group of scientists, experts in their field, who were starting their first -omics experiment. Their samples were sequenced in batches, which introduced technical variation that can potentially obscure the biological signals they were investigating. In this post, we discussed what batch effects are, why we want to avoid generating them, and how we can account for them in our bioinformatics analysis. Moreover, I showed you that common software used in batch effect correction can give a false sense of confidence if used in isolation.</p>
+<p>Take-home messages:</p>
+<ul>
+<li>Avoid generating batches whenever possible. If batches are unavoidable, talk to the team or commercial provider doing the sequencing of your samples, and then to your bioinformatician(s).</li>
+<li>Any -omics technology is subject to batch effects. I just used this amplicon sequencing project as an example.</li>
+<li>Approaches to account for batch effects should be used across all stages of the analysis. Failing to do so may lead to a false sense of confidence. For instance, start by building the models of error rates in DADA2 separately for each batch, then use software to increase the signal-to-noise ratio (ComBat or others), and then use the information about which batch the samples come from when building the statistical models used to test your biological hypotheses.</li>
+</ul>
+</section>
+<section id="citations" class="level2">
+<h2 class="anchored" data-anchor-id="citations">Citations</h2>
+<ol type="1">
+<li>Leek, J., Scharpf, R., Bravo, H. et al.&nbsp;Tackling the widespread and critical impact of batch effects in high-throughput data. Nat Rev Genet 11, 733–739 (2010). <a href="https://doi.org/10.1038/nrg2825" class="uri">https://doi.org/10.1038/nrg2825</a></li>
+<li>Fackelmann, G., Manghi, P., Carlino, N. et al.&nbsp;Gut microbiome signatures of vegan, vegetarian and omnivore diets and associated health outcomes across 21,561 individuals. Nat Microbiol 10, 41–52 (2025). <a href="https://doi.org/10.1038/s41564-024-01870-z" class="uri">https://doi.org/10.1038/s41564-024-01870-z</a></li>
+<li>Johnson, W. E., Li, C., Rabinovic, A. Adjusting batch effects in microarray expression data using empirical Bayes methods. Biostatistics 8, 118–127 (2007). <a href="https://doi.org/10.1093/biostatistics/kxj037" class="uri">https://doi.org/10.1093/biostatistics/kxj037</a></li>
+<li>Callahan, B., McMurdie, P., Rosen, M. et al.&nbsp;DADA2: High-resolution sample inference from Illumina amplicon data. Nat Methods 13, 581–583 (2016). <a href="https://doi.org/10.1038/nmeth.3869" class="uri">https://doi.org/10.1038/nmeth.3869</a></li>
+</ol>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

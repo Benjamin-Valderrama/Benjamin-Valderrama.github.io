@@ -3,54 +3,36 @@ format: html
 css: styles.css
 ---
 
-<br>
+# Selected publications
 
-# Complete list of publications
-
-A full list of all my publications can be found at [Google Scholar](https://scholar.google.com/citations?hl=en&user=ksAx1HEAAAAJ&view_op=list_works&sortby=pubdate) and [ORCID](https://orcid.org/0000-0002-4740-8965).
-
-<br>
-
-# Selected publications in key areas
-
-### 1. Microbiome-Gut-Brain axis across global populations
+| * Highlight publications where I'm the corresponding author.
 
 ::: bullet-list
--   [The South American MicroBiome Archive (saMBA): enriching the microbiome field by studying neglected populations](https://www.nature.com/articles/s41467-025-62601-4){.my_bold}, (2025), [Benjamin Valderrama]{.my_bold}, Paulina Calderon-Romero, Thomaz FS Bastiaanssen, Aonghus Lavelle, Gerard Clarke, John F Cryan, [Nature Communications]{.my_bold}.
+## The microbiome across global populations
+[Benjamin Valderrama^*^]{.my_bold}, Paulina Calderon-Romero, Thomaz FS Bastiaanssen, Aonghus Lavelle, Gerard Clarke, John F Cryan. [The South American MicroBiome Archive (saMBA): enriching the microbiome field by studying neglected populations]{.my_bold}, 2025, [[Nature Communications](https://www.nature.com/articles/s41467-025-62601-4)]. 
 
-- [A global-scale characterisation of the neuroactive potential of the human gut microbiome](https://www.nature.com/articles/s41522-026-01118-0){.my_bold}, (2026), [Benjamin Valderrama]{.my_bold}, Thomaz FS Bastiaanssen, Aonghus Lavelle, Gerard Clarke, John F Cryan, [npj biofilms & microbiomes]{.my_bold}.
+[Benjamin Valderrama]{.my_bold}, Thomaz FS Bastiaanssen, Aonghus Lavelle, Gerard Clarke, John F Cryan. [A global-scale characterisation of the neuroactive potential of the human gut microbiome]{.my_bold}, 2026, [[npj Biofilms and Microbiomes](https://www.nature.com/articles/s41522-026-01118-0)].
 
+[Benjamin Valderrama^*^]{.my_bold}, Livia H. Morais, Aonghus Lavelle, Sian M. J. Hemmings, Lindsay J. Hall, Zul Merali, Gerard Clarke, John F. Cryan. [Global mental health benefits from expanding microbiome-gut-brain axis research to the global south]{.my_bold}, 2026, [[Nature Mental Health](https://www.nature.com/articles/s44220-026-00690-w)]
 
--   [Global mental health benefits from expanding microbiome-gut-brain axis research to the global south](https://www.nature.com/articles/s44220-026-00690-w){.my_bold}, (2026), [Benjamin Valderrama]{.my_bold}, Livia H. Morais, Aonghus Lavelle, Sian M. J. Hemmings, Lindsay J. Hall, Zul Merali, Gerard Clarke, John F. Cryan, [Nature Mental Health]{.my_bold}
+## The effects of Microbiome-Environment interactions on health
+Shazia Adalat, Konstantinos Giannakou, [Benjamin Valderrama]{.my_bold}, Juan Guillermo Cardenas-Aguilera, Giorgos K Sakkas, Jonathan Overeem, Gaye Hafez, Dearbhla Kelly, Jelena Vulevic, Guohua He, Silvia M Mihaila, Alessandra Tammaro, Burcin Ikiz, John F Cryan. [Global environmental change and the gut-kidney-brain axis: a review and framework of vulnerability and resilience]{.my_bold}, 2026, [[The Lancet Planetary Health](https://www.thelancet.com/journals/lanplh/article/PIIS2542-5196(26)00026-4/fulltext)]
 
--   [Global environmental change and the gut-kidney-brain axis: a review and framework of vulnerability and resilience](https://www.thelancet.com/journals/lanplh/article/PIIS2542-5196(26)00026-4/fulltext){.my_bold}, (2026), Shazia Adalat, Konstantinos Giannakou, [Benjamin Valderrama]{.my_bold}, Juan Guillermo Cardenas-Aguilera, Giorgos K Sakkas, Jonathan Overeem, Gaye Hafez, Dearbhla Kelly, Jelena Vulevic, Guohua He, Silvia M Mihaila, Alessandra Tammaro, Burcin Ikiz, John F Cryan, [The Lancet Planetary Health]{.my_bold}
+Rie Matsuzaki, [Benjamin Valderrama]{.my_bold}, Gabriel SS Tofani, Soner Caner Cagun, Patrick Fitzgerald, Gerard Clarke, Eoin Gunnigle, John F Cryan. [Towards ecological psychiatry: The herbicide glyphosate disrupts behavior through microbiota-gut-brain axis]{.my_bold}, 2026, [[Molecular Psychiatry](https://www.nature.com/articles/s41380-026-03693-2)]
 
+## Probiotics for brain health
+[Benjamin Valderrama]{.my_bold}, Isabelle Daly, Eoin Gunnigle, Kenneth J. O'Riordan, Maciej Chichlowski, Sagarika Banerjee, Alicja A. Skowronski, Neeraj Pandey, John F. Cryan, Gerard Clarke, Jatin Nagpal. [From in silico screening to in vivo validation in zebrafish - a framework for reeling in the right psychobiotics]{.my_bold}, 2024, [[Foods & Function](https://pubs.rsc.org/en/content/articlehtml/2025/fo/d4fo03932g)].
+
+Cristina Cuesta-Marti, [Benjamin Valderrama]{.my_bold}, Thomaz Bastiaanssen, John F Cryan, Catherine Stanton, Siobhain M O'Mahony, Gerard Clarke, Harriet Schellekens. [In vitro assessment of bacterial supernatants on hypothalamic gene expression: implications for appetite regulation]{.my_bold}, 2025, [[npj Biofilms and Microbiomes](https://www.nature.com/articles/s41522-025-00820-9)].
+
+## Data analysis
+Tuomas Borman, Giulio Benedetti, Geraldson Muluh, Aura Raulo, [Benjamin Valderrama]{.my_bold}, Artur Sannikov, Stefanie Peschel, Yihan Liu, Rasmus Hindstrom, OMA consortium, Katariina Parnanen, Christian L. Muller, Aki S. Havulinna, Sudarshan Shetty, Marcel Ramos, Domenick J. Braccia, Hector Corrada Bravo, Felix M. Ernst, Levi Waldron, Thomaz F. S. Bastiaanssen, Himel Mallick, Leo Lahti. [Under review]{.my_bold}. [Orchestrating Microbiome Analysis with Bioconductor]{.my_bold}, 2027, [[Nature Communications]((https://www.biorxiv.org/content/10.1101/2025.10.29.685036v1.full))] 
 :::
 
-----
+-------------------------------------------------------------
+The complete list of my publications can be found at [Google Scholar](https://scholar.google.com/citations?hl=en&user=ksAx1HEAAAAJ&view_op=list_works&sortby=pubdate).
 
-### 2. Prebiotics, Probiotics and Psychobiotics
-
-::: bullet-list
--   [In vitro assessment of bacterial supernatants on hypothalamic gene expression: implications for appetite regulation](https://www.nature.com/articles/s41522-025-00820-9){.my_bold}, (2025), Cristina Cuesta-Marti, [Benjamin Valderrama]{.my_bold}, Thomaz Bastiaanssen, John F Cryan, Catherine Stanton, Siobhain M O'Mahony, Gerard Clarke, Harriet Schellekens, [npj Biofilms and Microbiomes]{.my_bold}.
-
--   [From in silico screening to in vivo validation in zebrafish - a framework for reeling in the right psychobiotics](https://pubs.rsc.org/en/content/articlehtml/2025/fo/d4fo03932g){.my_bold}, (2024), [Benjamin Valderrama]{.my_bold}, Isabelle Daly, Eoin Gunnigle, Kenneth J. O'Riordan, Maciej Chichlowski, Sagarika Banerjee, Alicja A. Skowronski, Neeraj Pandey, John F. Cryan, Gerard Clarke, Jatin Nagpal, [Foods & Function]{.my_bold}.
-:::
-
-----
-
-### 3. Microbiome data analysis
-
-::: bullet-list
--   [Orchestrating Microbiome Analysis with Bioconductor](https://www.biorxiv.org/content/10.1101/2025.10.29.685036v1.full){.my_bold}, (2025), Tuomas Borman, Giulio Benedetti, Geraldson Muluh, Aura Raulo, [Benjamin Valderrama]{.my_bold}, Artur Sannikov, Stefanie Peschel, Yihan Liu, Rasmus Hindstrom, OMA consortium, Katariina Parnanen, Christian L. Muller, Aki S. Havulinna, Sudarshan Shetty, Marcel Ramos, Domenick J. Braccia, Hector Corrada Bravo, Felix M. Ernst, Levi Waldron, Thomaz F. S. Bastiaanssen, Himel Mallick, Leo Lahti. [Under review]{.my_bold}.
-
--   [Chapter 26 : Machine Learning](https://microbiome.github.io/OMA/docs/devel/pages/machine_learning.html) - [Orchestrating Microbiome Analysis (OMA) book]{.my_bold}, (2025), [Benjamin Valderrama]{.my_bold}. The review of the chapter is open to anyone, and can be accessed [here](https://github.com/microbiome/OMA/commit/64262b2170b6207e7f528eeef7054d036d31a6c2).
-:::
-
-<br>
-
-# My Global Co-authorship Map
-
-If you are interested in collaborating, you can contact me at: contact@bvalderrama.com
+# Co-authorship Map
+For collaborations, please contact me at: contact\@bvalderrama.com
 
 ![](images/world_map.png){fig-align="center" width="700"}
