@@ -28,7 +28,7 @@ css: styles.css
 
 I'm a [Biological Data Scientist]{.my_bold} :computer::dna: with seven years of research experience distilling biological insight from large, complex multiomics datasets. I've worked in academia, industry and at the interface between them, and have served as a consultant for academic research groups.
 
-As a postdoctoral researcher, I investigate [how the gut microbiome modulates the effects of the exposome in shaping human health]{.my_bold}. I do this under the supervision of Professor Agustin Ibañez at the Latin American Brain Health Institute (BrainLat). During my PhD, I integrated global-scale multi-omics datasets to unravel the complexity of the [microbiome-gut-brain axis]{.my_bold}. This work was supervised by Professors John F. Cryan and Gerard Clarke at APC Microbiome Ireland.
+As a postdoctoral researcher, I investigate [how the gut microbiome modulates the effects of the exposome on human health]{.my_bold}. I do this under the supervision of Professor Agustin Ibañez at the Latin American Brain Health Institute (BrainLat). During my PhD, I integrated global-scale multi-omics datasets to unravel the complexity of the [microbiome-gut-brain axis]{.my_bold}. This work was supervised by Professors John F. Cryan and Gerard Clarke at APC Microbiome Ireland.
 
 My research has been published in high-impact journals, including *Nature Communications*, *npj Biofilms and Microbiomes*, *Nature Mental Health* and *The Lancet Planetary Health*.
 
